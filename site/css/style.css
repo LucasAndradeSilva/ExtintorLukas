@@ -3,26 +3,34 @@
    ========================================================= */
 
 :root {
-  --vermelho:         #C0392B;
-  --vermelho-vivo:    #E53935;
-  --vermelho-escuro:  #8B0000;
-  --vermelho-fundo:   #7B0000;
+  /* Paleta vermelho (identidade Extintores) */
+  --vermelho:         #dc2626;
+  --vermelho-vivo:    #ef4444;
+  --vermelho-escuro:  #991b1b;
+  --vermelho-fundo:   #991b1b;
+  /* Cinza-metálico / preto (equipamentos de segurança) */
   --preto-base:       #0A0A0A;
-  --preto-card:       #1C1C1C;
-  --preto-medio:      #252525;
+  --preto-card:       #1f2937;
+  --preto-medio:      #374151;
+  --cinza-metalico-escuro: #1f2937;
+  --cinza-metalico:   #374151;
   --branco:           #FFFFFF;
   --branco-suave:     #F9F9F9;
   --texto-muted:      #AAAAAA;
   --verde-whatsapp:   #25D366;
   --fonte-display:    'Barlow Condensed', sans-serif;
   --fonte-corpo:      'Inter', sans-serif;
-  --secao-padding:    96px 0;
+  --secao-padding:    clamp(56px, 10vw, 96px) 0;
   --container-max:    1200px;
   --raio:             8px;
   --raio-grande:      16px;
   --sombra-card:      0 4px 24px rgba(0,0,0,0.5);
-  --sombra-vermelho:  0 4px 20px rgba(192,57,43,0.35);
+  --sombra-vermelho:  0 4px 20px rgba(220,38,38,0.35);
   --header-h:         84px;
+  /* Glassmorphism */
+  --glass-bg:         rgba(255,255,255,0.15);
+  --glass-border:     rgba(255,255,255,0.2);
+  --glass-blur:       12px;
 }
 
 /* =========================================================
@@ -93,11 +101,13 @@ iframe:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 8px;
+  min-height: 44px;
   padding: 14px 32px;
   border-radius: 6px;
   font-family: var(--fonte-corpo);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 1rem;
+  letter-spacing: 0.2px;
   border: 2px solid transparent;
   cursor: pointer;
   transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
@@ -112,7 +122,7 @@ iframe:focus-visible {
 .btn--primary:hover {
   background: var(--vermelho-vivo);
   transform: translateY(-2px);
-  box-shadow: 0 8px 28px rgba(229,57,53,0.45);
+  box-shadow: 0 8px 28px rgba(239,68,68,0.45);
 }
 
 .btn--outline {
@@ -168,7 +178,7 @@ iframe:focus-visible {
 }
 
 .header.is-scrolled {
-  background: rgba(139, 0, 0, 0.82);
+  background: rgba(153, 27, 27, 0.82);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   height: 68px;
@@ -243,8 +253,8 @@ iframe:focus-visible {
   flex-direction: column;
   justify-content: center;
   gap: 5px;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   background: transparent;
   border: none;
   cursor: pointer;
@@ -270,7 +280,7 @@ iframe:focus-visible {
   right: 0;
   height: 100%;
   width: min(320px, 84vw);
-  background: #111;
+  background: #111827;
   z-index: 1200;
   transform: translateX(100%);
   transition: transform 0.35s ease;
@@ -306,6 +316,11 @@ iframe:focus-visible {
   font-size: 2rem;
   line-height: 1;
   cursor: pointer;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin-bottom: 12px;
 }
 .drawer__logo {
@@ -349,9 +364,10 @@ iframe:focus-visible {
 
 .hero__video-wrap {
   position: absolute;
-  inset: 0;
+  inset: -10% 0 0 0;
   z-index: 0;
   overflow: hidden;
+  will-change: transform;
 }
 
 .hero__video {
@@ -370,7 +386,21 @@ iframe:focus-visible {
 .hero__overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(80,0,0,0.88) 0%, rgba(80,0,0,0.82) 45%, rgba(20,0,0,0.92) 100%);
+  background: linear-gradient(180deg, rgba(153,27,27,0.88) 0%, rgba(153,27,27,0.82) 45%, rgba(15,5,5,0.92) 100%);
+}
+
+/* Aurora / Gradient Mesh — camada extra de profundidade sobre o overlay.
+   Blobs posicionados fora da área central do texto (canto superior direito
+   e inferior direito, onde fica a imagem do extintor) para não comprometer
+   o contraste do conteúdo textual à esquerda. */
+.hero__aurora {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 55% 50% at 88% 12%, rgba(55,65,81,0.5) 0%, transparent 68%),
+    radial-gradient(ellipse 50% 50% at 90% 80%, rgba(220,38,38,0.4) 0%, transparent 68%),
+    radial-gradient(ellipse 40% 40% at 6% 95%, rgba(153,27,27,0.35) 0%, transparent 70%);
+  opacity: 0.9;
 }
 
 .hero__content {
@@ -484,6 +514,22 @@ iframe:focus-visible {
 }
 
 /* =========================================================
+   Glassmorphism (cards sobre fundo colorido/gradiente)
+   ========================================================= */
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--raio-grande);
+}
+
+/* Fallback para navegadores sem suporte a backdrop-filter (ex.: alguns Android antigos) */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-card { background: rgba(30, 20, 20, 0.55); }
+}
+
+/* =========================================================
    Section heading helpers
    ========================================================= */
 .section-head {
@@ -492,6 +538,7 @@ iframe:focus-visible {
 }
 .section-title {
   font-size: clamp(2rem, 4vw, 2.8rem);
+  letter-spacing: 0.3px;
   color: var(--preto-base);
   position: relative;
   display: inline-block;
@@ -526,7 +573,7 @@ iframe:focus-visible {
    ========================================================= */
 .products {
   position: relative;
-  background: #0D0D0D;
+  background: #0b0f14;
   padding: var(--secao-padding);
   overflow: hidden;
 }
@@ -540,10 +587,18 @@ iframe:focus-visible {
 }
 .products .container { position: relative; z-index: 1; }
 
+/* Bento Grid — colunas de largura igual, alguns cards ocupam 2 colunas */
 .products__grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 1fr;
   gap: 28px;
+}
+.product-card--wide {
+  grid-column: span 2;
+}
+.product-card--wide .product-card__img-wrap {
+  height: 220px;
 }
 
 .product-card {
@@ -564,7 +619,7 @@ iframe:focus-visible {
 }
 .product-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 10px 30px rgba(192,57,43,0.35), var(--sombra-card);
+  box-shadow: 0 10px 30px rgba(220,38,38,0.35), var(--sombra-card);
   border-top-color: var(--vermelho-vivo);
 }
 
@@ -602,8 +657,11 @@ iframe:focus-visible {
   margin-bottom: 20px;
 }
 .product-card__cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--vermelho-vivo);
-  font-weight: 600;
+  font-weight: 700;
   align-self: flex-start;
   transition: transform 0.2s ease, color 0.2s ease;
 }
@@ -641,10 +699,24 @@ iframe:focus-visible {
    Split section (extintores institucional)
    ========================================================= */
 .split {
+  position: relative;
   background: var(--branco);
   padding: var(--secao-padding);
+  overflow: hidden;
+}
+.split__bg-decor {
+  position: absolute;
+  inset: -15% 0 0 0;
+  z-index: 0;
+  pointer-events: none;
+  will-change: transform;
+  background:
+    radial-gradient(ellipse 45% 40% at 85% 10%, rgba(220,38,38,0.07) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 35% at 5% 95%, rgba(55,65,81,0.08) 0%, transparent 70%);
 }
 .split__inner {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 56px;
@@ -701,7 +773,10 @@ iframe:focus-visible {
    ========================================================= */
 .services {
   position: relative;
-  background: #1A1A1A;
+  background: #111827;
+  background-image:
+    radial-gradient(ellipse 50% 60% at 12% 20%, rgba(220,38,38,0.28) 0%, transparent 65%),
+    radial-gradient(ellipse 45% 55% at 90% 80%, rgba(153,27,27,0.25) 0%, transparent 65%);
   padding: var(--secao-padding);
 }
 .services__divider {
@@ -732,17 +807,25 @@ iframe:focus-visible {
 }
 
 .service-card {
-  background: var(--preto-medio);
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
   border-left: 4px solid var(--vermelho);
-  border-radius: var(--raio);
+  border-radius: var(--raio-grande);
   padding: 32px 28px;
   opacity: 0;
   transform: translateY(24px);
-  transition: opacity 0.6s ease, transform 0.6s ease, box-shadow 0.3s ease;
+  transition: opacity 0.6s ease, transform 0.6s ease, box-shadow 0.3s ease, background-color 0.3s ease;
 }
 .service-card.is-visible { opacity: 1; transform: translateY(0); }
 .service-card:hover {
+  background: rgba(255,255,255,0.22);
   box-shadow: var(--sombra-vermelho);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .service-card { background: var(--preto-medio); }
 }
 
 .service-card__icon {
@@ -835,7 +918,9 @@ iframe:focus-visible {
    Contact
    ========================================================= */
 .contact {
-  background: linear-gradient(135deg, var(--vermelho-fundo) 0%, #B71C1C 100%);
+  /* Gradiente contido na faixa mais escura da paleta para preservar
+     contraste AA nos textos sobre os cards de glassmorphism */
+  background: linear-gradient(135deg, var(--vermelho-fundo) 0%, #aa1919 100%);
   padding: var(--secao-padding);
   color: var(--branco);
 }
@@ -853,11 +938,22 @@ iframe:focus-visible {
 .contact__grid.is-visible { opacity: 1; transform: translateY(0); }
 
 .contact__card {
-  background: rgba(255,255,255,0.08);
-  border: 1px solid rgba(255,255,255,0.18);
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
   border-radius: var(--raio-grande);
   padding: 32px 24px;
   text-align: center;
+  transition: transform 0.25s ease, background-color 0.25s ease;
+}
+.contact__card:hover {
+  transform: translateY(-3px);
+  background: rgba(255,255,255,0.22);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .contact__card { background: rgba(80,20,20,0.55); }
 }
 .contact__icon {
   font-size: 2rem;
@@ -916,6 +1012,70 @@ iframe:focus-visible {
   transition: opacity 0.6s ease, transform 0.6s ease;
 }
 .contact__nav-buttons.is-visible { opacity: 1; transform: translateY(0); }
+
+.reviews-card {
+  text-align: center;
+  max-width: 560px;
+  margin: 0 auto 32px;
+  padding: 36px 32px;
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.reviews-card.is-visible { opacity: 1; transform: translateY(0); }
+.reviews-card__icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 16px;
+  background: rgba(255,255,255,0.9);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.reviews-card__title {
+  color: var(--branco);
+  font-size: 1.5rem;
+  margin-bottom: 10px;
+}
+.reviews-card__desc {
+  color: #FFE3E3;
+  margin-bottom: 22px;
+}
+
+.contact__social {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 40px;
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.contact__social.is-visible { opacity: 1; transform: translateY(0); }
+
+.social-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  color: var(--branco);
+  padding: 12px 22px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  min-height: 44px;
+  transition: transform 0.25s ease, background-color 0.25s ease;
+}
+.social-pill svg { width: 20px; height: 20px; flex-shrink: 0; }
+.social-pill:hover {
+  transform: translateY(-2px);
+  background: rgba(255,255,255,0.28);
+}
 
 .contact__whatsapp-cta {
   text-align: center;
@@ -985,6 +1145,30 @@ iframe:focus-visible {
   transition: color 0.2s ease;
 }
 .footer__info a:hover { color: var(--vermelho-vivo); }
+
+.footer__social {
+  display: flex;
+  gap: 14px;
+  margin-top: 10px;
+}
+.footer__social a {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  color: #B8B8B8;
+  transition: color 0.2s ease, background-color 0.2s ease, transform 0.25s ease;
+}
+.footer__social a svg { width: 18px; height: 18px; }
+.footer__social a:hover {
+  color: var(--branco);
+  background: var(--vermelho);
+  transform: translateY(-2px);
+}
 
 .footer__bottom {
   text-align: center;
@@ -1092,6 +1276,10 @@ iframe:focus-visible {
   .check-list li { justify-content: center; }
   .split__text .btn,
   .about__text .btn { margin: 0 auto; }
+
+  /* Em telas menores o texto do Hero ocupa a largura toda: desativamos a
+     aurora para preservar 100% do contraste sobre o texto (mobile-first). */
+  .hero__aurora { display: none; }
 }
 
 /* =========================================================
@@ -1122,6 +1310,8 @@ iframe:focus-visible {
   .hero__ctas .btn { width: 100%; }
   .hero__badges { flex-direction: column; gap: 10px; align-items: center; }
   .products__grid { grid-template-columns: 1fr; }
+  .product-card--wide { grid-column: span 1; }
+  .product-card--wide .product-card__img-wrap { height: 180px; }
   .services__cta .btn,
   .contact__whatsapp-cta a { width: 100%; }
   .contact__nav-buttons { flex-direction: column; }

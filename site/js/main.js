@@ -32,17 +32,28 @@
     drawer.classList.add('is-open');
     drawerOverlay.classList.add('is-open');
     hamburger.setAttribute('aria-expanded', 'true');
-    drawer.setAttribute('aria-hidden', 'false');
+    drawer.removeAttribute('aria-hidden');
+    drawer.removeAttribute('inert');
     document.body.style.overflow = 'hidden';
   }
 
   function closeDrawer() {
+    // Move o foco para fora do drawer ANTES de aplicar aria-hidden/inert,
+    // evitando o aviso "Blocked aria-hidden on an element because its
+    // descendant retained focus" quando o fechamento é acionado por teclado
+    // ou por um elemento (ex.: botão "fechar") dentro do próprio drawer.
+    if (drawer.contains(document.activeElement)) {
+      hamburger.focus();
+    }
     drawer.classList.remove('is-open');
     drawerOverlay.classList.remove('is-open');
     hamburger.setAttribute('aria-expanded', 'false');
     drawer.setAttribute('aria-hidden', 'true');
+    drawer.setAttribute('inert', '');
     document.body.style.overflow = '';
   }
+  // Estado inicial: fechado
+  closeDrawer();
 
   if (hamburger && drawer && drawerOverlay) {
     hamburger.addEventListener('click', function () {
@@ -134,5 +145,37 @@
   var yearEl = document.getElementById('year');
   if (yearEl) {
     yearEl.textContent = new Date().getFullYear();
+  }
+
+  /* ---------- Parallax scroll (2-3 seções, via transform) ----------
+     Desativado em mobile (<=767px) e quando prefers-reduced-motion está
+     ativo, para evitar jank em dispositivos reais (ex.: iOS Safari). */
+  var parallaxEls = Array.prototype.slice.call(document.querySelectorAll('[data-parallax]'));
+  var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var isMobileViewport = window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
+
+  if (parallaxEls.length && !prefersReducedMotion && !isMobileViewport) {
+    var ticking = false;
+
+    function applyParallax() {
+      var scrollY = window.pageYOffset || document.documentElement.scrollTop;
+      parallaxEls.forEach(function (el) {
+        var factor = parseFloat(el.getAttribute('data-parallax')) || 0.2;
+        var section = el.closest('section');
+        var sectionTop = section ? section.offsetTop : 0;
+        var relativeScroll = scrollY - sectionTop;
+        el.style.transform = 'translate3d(0,' + (relativeScroll * factor).toFixed(1) + 'px,0)';
+      });
+      ticking = false;
+    }
+
+    window.addEventListener('scroll', function () {
+      if (!ticking) {
+        window.requestAnimationFrame(applyParallax);
+        ticking = true;
+      }
+    }, { passive: true });
+
+    applyParallax();
   }
 })();
